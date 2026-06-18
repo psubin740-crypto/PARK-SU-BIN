@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>🚨 노부장의 심기 경호</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --primary-dark: #0f172a;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --bg: #f1f5f9;
+            --text: #0f172a;
+            --hint: #d97706;
+            --chat-bg: #ffffff;
+            --bubble-user: #fef08a;
+            --bubble-boss: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 모바일 최적화 앱 컨테이너 (당근마켓/카카오톡 웹뷰 스타일) */
+        .app-container {
+            background: var(--bg);
+            width: 100%;
+            max-width: 430px; /* iPhone Pro Max 기준 */
+            height: 100%;
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .screen.active {
+            display: flex !important;
+            position: relative;
+        }
+
+        /* 시작 화면 스타일 */
+        #start-screen {
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .emoji-title {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #start-screen h1 {
+            font-size: 28px;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        #start-screen p {
+            font-size: 16px;
+            color: #94a3b8;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        /* 게임 화면 헤더 */
+        .game-header {
+            background: var(--primary);
+            color: white;
+            padding: 16px;
+            font-weight: bold;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .boss-status {
+            font-size: 13px;
+            background: var(--danger);
+            padding: 4px 8px;
+            border-radius: 20px;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* 채팅 로그 영역 */
+        .log-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f8fafc;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* 말풍선 스타일 */
+        .chat-row {
+            display: flex;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        .chat-row.boss {
+            justify-content: flex-start;
+        }
+
+        .chat-row.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.4;
+            word-break: break-all;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .chat-row.boss .bubble {
+            background: var(--bubble-boss);
+            color: var(--text);
+            border-top-left-radius: 4px;
+        }
+
+        .chat-row.user .bubble {
+            background: var(--bubble-user);
+            color: #000000;
+            border-top-right-radius: 4px;
+        }
+
+        .chat-sender {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 4px;
+            padding: 0 4px;
+        }
+
+        /* 입력 영역 스타일 */
+        .input-container {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            border-top: 1px solid #e2e8f0;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom)); /* 아이폰 하단 홈바 대응 */
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            font-size: 16px; /* 16px 미만은 iOS에서 자동 줌인 유발 */
+            outline: none;
+            transition: border-color 0.2s;
+            background: #f8fafc;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        /* 공통 버튼 스타일 */
+        button {
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            opacity: 0.9;
+            transform: scale(0.98);
+        }
+
+        .btn-start {
+            background: #ffffff;
+            color: var(--primary-dark);
+            width: 100%;
+            max-width: 260px;
+            padding: 16px;
+            border-radius: 30px;
+            font-size: 18px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            padding: 0 20px;
+            height: 45px;
+            border-radius: 24px;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 시작 화면 -->
+        <div id="start-screen" class="screen active">
+            <div class="emoji-title">👹</div>
+            <h1>노부장의 심기 경호</h1>
+            <p>까탈스러운 노부장님의 마음을 사로잡으세요.<br>부장님이 지금 간절히 원하는 것은 무엇일까요?</p>
+            <button class="btn-start" onclick="startGame()">게임 시작하기</button>
+        </div>
+
+        <!-- 게임 진행 화면 -->
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <span>👹 노부장 (영업2팀)</span>
+                <span class="boss-status">심기 불편</span>
+            </div>
+            
+            <div id="log-box" class="log-box"></div>
+            
+            <div class="input-container">
+                <input type="text" id="user-input" placeholder="답변을 입력하세요... (예: 아메리카노)" onkeyup="if(window.event.keyCode==13){submitGuess()}">
+                <button class="btn-submit" onclick="submitGuess()">전송</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const targetWord = "아메리카노";
+        const logBox = document.getElementById('log-box');
+        const userInput = document.getElementById('user-input');
+
+        function startGame() {
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+            appendLog("boss", "내가 지금 뭘 원할까? 센스 있게 맞춰봐.");
+        }
+
+        function appendLog(sender, text) {
+            const row = document.createElement('div');
+            row.className = `chat-row ${sender}`;
+            
+            const wrapper = document.createElement('div');
+            wrapper.style.display = 'flex';
+            wrapper.style.flexDirection = 'column';
+            wrapper.style.width = '100%';
+            
+            // 보낸 사람 이름 표시 (말풍선 위)
+            const senderLabel = document.createElement('div');
+            senderLabel.className = 'chat-sender';
+            senderLabel.innerText = sender === 'boss' ? '노부장님' : '나';
+            senderLabel.style.textAlign = sender === 'user' ? 'right' : 'left';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerText = text;
+            
+            if (sender === 'user') {
+                bubble.style.alignSelf = 'flex-end';
+            } else {
+                bubble.style.alignSelf = 'flex-start';
+            }
+
+            wrapper.appendChild(senderLabel);
+            wrapper.appendChild(bubble);
+            row.appendChild(wrapper);
+            logBox.appendChild(row);
+            
+            // 새 메시지 추가 시 스크롤 하단 이동
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function submitGuess() {
+            const val = userInput.value.trim();
+            if (!val) return; // 빈 값 입력 방지
+            
+            appendLog("user", val);
+            userInput.value = ""; // 입력창 비우기
+            userInput.focus();
+
+            // 부장의 반응 딜레이 연출 (모바일 UX 개선)
+            setTimeout(() => {
+                if(val === targetWord) {
+                    appendLog("boss", "오~! 정답이야! 역시 자네밖에 없구만? (심기 경호 성공!)");
+                    document.querySelector('.boss-status').innerText = "심기 흡족";
+                    document.querySelector('.boss-status').style.background = "var(--success)";
+                } else {
+                    const wrongReplies = [
+                        "틀렸어! 그게 지금 나한테 필요하겠나?",
+                        "전혀 아니야! 자네 날 그렇게 몰라?",
+                        "에이, 센스가 영 꽝이구만...",
+                        "그거 말고! 다시 생각해봐!"
+                    ];
+                    const randomReply = wrongReplies[Math.floor(Math.random() * wrongReplies.length)];
+                    appendLog("boss", randomReply);
+                }
+            }, 600);
+        }
+    </script>
+</body>
+</html>
